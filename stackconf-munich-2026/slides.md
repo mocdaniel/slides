@@ -22,12 +22,11 @@ layout: section
 
 
 ---
-layout: two-cols
+layout: image-right
+image: ./nws-badges.png
 ---
 
 # Who are we?
-
-::left::
 
 NETWAYS Web Services offers:
 
@@ -40,9 +39,6 @@ NETWAYS Web Services offers:
 - Managed AI Models
 - Managed apps and individual solutions
 
-::right::
-
-<img src="./public/nws-badges-new.png" alt="A collection of NWS badges, e.g. ISO27001, KCSP, KCSC, OpenInfra and CNCF member" class="w-96 m-x-auto"/>
 
 ---
 
