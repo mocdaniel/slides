@@ -489,11 +489,7 @@ layout: section
 
 <br />
 
-```mermaid {scale: 0.9}
-flowchart LR
-  A[Plaintext Secret] -->|sops + age public key| B[Encrypted in Git]
-  B -->|Flux + age private key| C[Secret in cluster]
-```
+<SecretsFlow />
 
 <br />
 
