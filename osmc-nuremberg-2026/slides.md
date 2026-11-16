@@ -346,35 +346,176 @@ A common middle ground: the **platform repo** owns `clusters/` and `infrastructu
 layout: section
 ---
 
-# Environments & Helm
+# Environments
 
-## Modules 7–8: overlays and HelmReleases
+## Module 7: Kustomize overlays
+
+---
+layout: two-cols
+---
+
+# Base and overlays
+
+## How Kustomize works
+
+<br/>
+
+::left::
+
+```text
+apps/podinfo/
+  base/
+    deployment.yaml
+    kustomization.yaml
+  overlays/
+    staging/
+      kustomization.yaml
+    production/
+      kustomization.yaml
+```
+
+::right::
+
+<ul>
+  <li v-click><b>Base:</b> a complete, valid set of manifests</li>
+  <li v-click><b>Overlay:</b> base + transformations (patches, namespace, prefixes, labels, images)</li>
+  <li v-click>No variables, no conditionals: the output is always <b>plain YAML</b> you can diff</li>
+</ul>
+
+---
+layout: two-cols
+---
+
+# Two ways to patch
+
+<br/>
+
+<br/>
+
+::left::
+
+### Strategic merge
+
+Write the fields you want to change:
+
+```yaml
+spec:
+  replicas: 2
+```
+
+Lists merge by name (containers, env vars).
+
+::right::
+
+### JSON 6902
+
+**Explicit operations** on explicit paths:
+
+```yaml
+- op: replace
+  path: /spec/replicas
+  value: 5
+```
+
+Fails loudly if the path is missing.
 
 ---
 
-# Kustomize and Helm
+# Per environment vs. per cluster
+
+## How to configure what?
+
+<br />
+
+| | Differs per... | Lives in... |
+|:--|:--|:--|
+| Replicas, banner, resources | **environment** | overlay patch |
+| Hostnames, region, cluster name | **cluster** | `postBuild` substitution |
+
+<br />
+
+<div v-click class="m-t-4">
+
+⚠️ The substituted output from `postBuild` no longer matches `kustomize build`. Use `flux build kustomization`.
+
+</div>
+
+---
+
+# dependsOn: a hard gate
+
+<br />
+
+<br/>
+
+<br/>
+
+```mermaid {scale: 0.9}
+flowchart LR
+  A[infrastructure-configs] --> B[apps-staging] --> C[apps-production]
+```
+
+<br />
+
+- A dependent `Kustomization` waits until its dependency is `Ready`
+- With `wait` and `healthChecks`, "ready" means **actually running**
+- ⚠️ One broken dependency **blocks everything behind it**: you will break it on purpose
+
+---
+layout: section
+---
+
+# Helm
+
+## Module 8: HelmReleases
+
+---
+
+# Helm, the Flux way
+
+<br />
+
+```mermaid {scale: 0.9}
+flowchart LR
+  A[HelmRepository<br/>source-controller] --> B[HelmChart<br/>generated]
+  B --> C[HelmRelease<br/>helm-controller]
+  C --> D[Helm release<br/>in cluster]
+```
+
+<br />
+
+<ul>
+  <li v-click>Not <code>helm upgrade</code> in a pipeline: the <b>same source/applier split</b> as before</li>
+  <li v-click>A real Helm release underneath: your Helm troubleshooting habits still apply</li>
+</ul>
+
+---
+
+# Remediation and drift
 
 <div class="grid grid-cols-2 gap-8 m-t-6">
 <div>
 
-### Kustomize
+### If an install or upgrade fails
 
-**Base** + **overlay** per environment. Plain YAML out, no templating.
+- retry a few times
+- then **uninstall** (install) or **roll back** (upgrade)
 
-`dependsOn` orders `Kustomization`s, but a broken dependency blocks everything behind it.
+Configured via `install` / `upgrade.remediation`.
 
 </div>
 <div>
 
-### Helm
+### If someone edits the rendered objects
 
-Same split as before:
+`driftDetection.mode`:
 
-```mermaid {scale: 0.7}
-flowchart LR
-  A[HelmRepository] --> B[HelmChart]
-  B --> C[HelmRelease]
-```
+- `warn`: report it, change nothing
+- `enabled`: correct it
+
+<br />
+
+Start with `warn` until you know which controllers legitimately mutate objects.
 
 </div>
 </div>
