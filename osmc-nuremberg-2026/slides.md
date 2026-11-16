@@ -473,52 +473,7 @@ layout: section
 
 # Helm, the Flux way
 
-<br />
-
-```mermaid {scale: 0.9}
-flowchart LR
-  A[HelmRepository<br/>source-controller] --> B[HelmChart<br/>generated]
-  B --> C[HelmRelease<br/>helm-controller]
-  C --> D[Helm release<br/>in cluster]
-```
-
-<br />
-
-<ul>
-  <li v-click>Not <code>helm upgrade</code> in a pipeline: the <b>same source/applier split</b> as before</li>
-  <li v-click>A real Helm release underneath: your Helm troubleshooting habits still apply</li>
-</ul>
-
----
-
-# Remediation and drift
-
-<div class="grid grid-cols-2 gap-8 m-t-6">
-<div>
-
-### If an install or upgrade fails
-
-- retry a few times
-- then **uninstall** (install) or **roll back** (upgrade)
-
-Configured via `install` / `upgrade.remediation`.
-
-</div>
-<div>
-
-### If someone edits the rendered objects
-
-`driftDetection.mode`:
-
-- `warn`: report it, change nothing
-- `enabled`: correct it
-
-<br />
-
-Start with `warn` until you know which controllers legitimately mutate objects.
-
-</div>
-</div>
+<HelmFlow />
 
 ---
 layout: section
