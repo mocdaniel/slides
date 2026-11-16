@@ -238,37 +238,6 @@ That last row is why manual changes to Flux-managed fields **vanish** on the nex
 </ul>
 
 ---
-
-# The tug-of-war
-
-<div class="grid grid-cols-2 gap-8 m-t-6">
-<div>
-
-### What happens
-
-1. Your manifest sets `replicas: 1`
-2. An **HPA** scales the Deployment to 5
-3. Flux reclaims the field: back to 1
-4. The HPA scales again, forever
-
-No error, no failed condition. Just a field that **flaps**.
-
-</div>
-<div v-click>
-
-### Two ways out
-
-- **Don't set the field** in Git, so Flux never owns it
-- **Ignore the path** in the `Kustomization` (`spec.ignore`, Flux 2.9+)
-
-<br />
-
-You will reproduce this yourself in module 5.
-
-</div>
-</div>
-
----
 layout: section
 ---
 
