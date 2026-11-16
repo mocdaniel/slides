@@ -280,6 +280,69 @@ Bootstrap is the same two objects you already know, **pointed at themselves**.
 </div>
 
 ---
+layout: two-cols
+---
+
+# A minimal Flux monorepo
+
+<br/>
+
+::left::
+
+```text
+clusters/
+  workshop/
+    flux-system/         # created by bootstrap
+    infrastructure.yaml  # Kustomization
+    apps.yaml            # Kustomization
+infrastructure/
+  configs/               # namespaces, quotas
+  controllers/           # add-ons
+apps/
+  podinfo/               # the workload
+```
+
+::right::
+
+<ul>
+  <li v-click><code>clusters/&lt;name&gt;/</code>: <b>entry points only</b>, one <code>Kustomization</code> per concern</li>
+  <li v-click><code>infrastructure/</code> and <code>apps/</code>: <b>cluster-agnostic</b> content, reusable by the next cluster</li>
+  <li v-click><code>dependsOn</code> orders the layers: infrastructure → apps</li>
+  <li v-click>Adding a cluster means adding a directory in <code>clusters/</code></li>
+</ul>
+
+---
+
+# Mono-repo or multi-repo?
+
+<div class="grid grid-cols-2 gap-8 m-t-6">
+<div>
+
+### Mono-repo
+
+- one place to look, one review process
+- atomic changes across clusters and apps
+- **but**: everyone's CI runs on every commit, and access control is all-or-nothing
+
+</div>
+<div>
+
+### Repo per team / app
+
+- clean ownership and RBAC
+- teams move independently
+- **but**: changes spanning platform and app need coordination across repositories
+
+</div>
+</div>
+
+<div v-click class="m-t-6">
+
+A common middle ground: the **platform repo** owns `clusters/` and `infrastructure/`, **app teams** own their repositories, referenced via additional `GitRepository` sources.
+
+</div>
+
+---
 layout: section
 ---
 
