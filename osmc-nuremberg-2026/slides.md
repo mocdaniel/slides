@@ -135,20 +135,137 @@ layout: section
 
 ---
 
-# Drift: who owns which field?
+# Client-side vs. server-side apply
+
+<div class="grid grid-cols-2 gap-8 m-t-6">
+<div>
+
+### `kubectl apply` (client-side)
+
+- the **client** computes a three-way merge
+- last state is stored in an annotation (`last-applied-configuration`)
+- the server does not know _who_ set what
+
+</div>
+<div>
+
+### Server-side apply (SSA)
+
+- the client sends its **intent**: the fields it cares about
+- the **API server** merges it into the live object
+- the server tracks the **owner of every field**
+
+</div>
+</div>
+
+<div v-click class="m-t-6">
+
+Flux uses SSA. Its identity is the **field manager** `kustomize-controller`.
+
+</div>
+
+---
+
+# Three-way merge in practice
+
+<MergeTable mode="three-way" />
+
+---
+
+# Server-side apply in practice
+
+<MergeTable mode="ssa" />
+
+---
+
+# Field ownership
+
+Every object records its owners in `metadata.managedFields`:
+
+```yaml
+managedFields:
+  - manager: kustomize-controller   # Flux
+    operation: Apply
+    fieldsV1:
+      f:spec:
+        f:replicas: {}
+        f:template: { f:spec: { f:containers: ... } }
+  - manager: kube-controller-manager
+    operation: Update
+    subresource: status
+    fieldsV1:
+      f:status: { f:readyReplicas: {} }
+```
+
+<div v-click>
+
+Different managers can own **different fields** of the same object, without stepping on each other.
+
+</div>
+
+---
+
+# Conflicts: who wins?
 
 <br />
 
-- Flux applies with **server-side apply** as field manager `kustomize-controller`
-- It corrects only the fields **your manifests set**
-- It does **not** back off when another controller (HPA!) writes the same field
+| Situation | Result |
+|:--|:--|
+| Two managers **apply** the same field with the **same value** | shared ownership |
+| Two managers **apply** the same field with **different values** | **conflict** (HTTP 409), unless forced |
+| A client **updates** a field (`kubectl scale`, `patch`, an HPA) | takes ownership of it |
+| Flux applies a field someone else changed | Flux **forces** ownership back |
 
 <br />
 
 <div v-click>
 
-⚠️ No error, just a **tug-of-war**: the field flaps every interval.
+That last row is why manual changes to Flux-managed fields **vanish** on the next reconcile.
 
+</div>
+
+---
+
+# How controllers leverage this
+
+<br />
+
+<ul>
+  <li v-click>Each controller writes <b>only its own fields</b>, with its own manager name</li>
+  <li v-click>Fields Flux never mentions stay untouched: <code>clusterIP</code>, webhook annotations, <code>status</code></li>
+  <li v-click>Drop a field from your manifest and Flux removes it, <b>if it owned it</b></li>
+  <li v-click>Drift detection is a server-side <b>dry-run</b>: no annotations, no full-object diffs</li>
+</ul>
+
+---
+
+# The tug-of-war
+
+<div class="grid grid-cols-2 gap-8 m-t-6">
+<div>
+
+### What happens
+
+1. Your manifest sets `replicas: 1`
+2. An **HPA** scales the Deployment to 5
+3. Flux reclaims the field: back to 1
+4. The HPA scales again, forever
+
+No error, no failed condition. Just a field that **flaps**.
+
+</div>
+<div v-click>
+
+### Two ways out
+
+- **Don't set the field** in Git, so Flux never owns it
+- **Ignore the path** in the `Kustomization` (`spec.ignore`, Flux 2.9+)
+
+<br />
+
+You will reproduce this yourself in module 5.
+
+</div>
 </div>
 
 ---
