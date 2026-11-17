@@ -507,14 +507,44 @@ layout: section
 
 ---
 
-# Debugging and monitoring
+# Debugging Flux
+
+## Ask the right question first
 
 <br />
 
-- 🔍 **Start with** `flux get all -A`: source or applier?
-- 🩺 Read the conditions: `Ready`, `Reconciling`, `Stalled`
-- 🛡️ `flux diff` in your merge request pipeline catches breakage before it ships
-- 📈 Metrics + alerts: a silent GitOps pipeline is worse than none
+<ol>
+  <li v-click><code>flux get all -A</code>: what is not <code>Ready</code>?</li>
+  <li v-click><b>Source or applier?</b> A failing source explains everything downstream, so fix sources first</li>
+  <li v-click><b>Read the condition</b>: <code>Reconciling</code> means still trying, <code>Stalled</code> means it needs a human</li>
+  <li v-click><b>Then logs</b>: <code>flux logs</code> for an object, <code>kubectl logs</code> for a controller</li>
+</ol>
+
+<br />
+
+<div v-click>
+
+🛡️ Run `flux diff` in your merge request pipeline to catch breakage before it ships.
+
+</div>
+
+---
+
+# Where Flux metrics come from
+
+<MetricsFlow />
+
+- **Controllers**: how is Flux itself doing? Reconcile duration, errors, queue depth
+- **kube-state-metrics**: how are my objects doing? Ready, suspended, applied revision
+
+---
+
+# Notifications: in and out
+
+<NotifyFlow />
+
+- **Inbound**: a `Receiver` turns a push webhook into an immediate reconcile, no waiting for `interval`
+- **Outbound**: an `Alert` picks which events matter, a `Provider` delivers them
 
 ---
 
@@ -527,3 +557,5 @@ layout: section
 🧭 **Flux Operator**: [fluxoperator.dev](https://fluxoperator.dev/docs/)
 
 🌐 **Workshop portal**: [osmc.nws.netways.de](https://osmc.nws.netways.de)
+
+📺 **Slides**: [slides.dbodky.me/osmc-nuremberg-2026](https://slides.dbodky.me/osmc-nuremberg-2026)
