@@ -1,0 +1,17 @@
+Titel: 12-Factor-Apps in 36 Minuten: Der Cloud Native Knigge für Entwickler
+Abstract: Eine kurze Einführung in 12-Factor-Apps und Best Practices bei der Entwicklung cloud-nativer Services in ~40 Minuten. 3 Minuten pro "Factor" inkl. Dos, Donts und Whys und wo sinnvoll kurzen Beispielen zur Umsetzung und/oder Implementierung in Golang.
+Ablauf: |
+  1. Geschichte von 12-Factor Apps (Heroku, Kauf durch Salesforce, Spende an CNCF)
+  2. Faktor 1: Eine Codebase, viele Deployments. Gut für GitOps, Microservice-Architekturen usw.
+  3. Faktor 2: Dependencies: Explizite Definition, Trennung, Vetting
+  4. Faktor 3: Config in Environment Variablen: Sinnvoll für Docker, Kubernetes, usw. - Alternativen (Files als Volumes gemounted) auch gut.
+  5. Faktor 4: Backing Services sind attached resources. Kein Unterschied zwischen internen und 3rd party services
+  6. Faktor 5: Build und Run stage sollten klar getrennt sein, u.U. durch separate Gates
+  7. Faktor 6: Apps sind ein oder mehrere Stateless Prozesse; im Bestfall einer
+  8. Faktor 7: Services definieren ihre Schnittstellen durch Port-Bindings
+  9. Faktor 8: Concurrency. Skaliert wird ueber das Prozess-Modell
+  10. Faktor 9: Kurzlebigkeit: Services muessen robust sein und haeufige und ploetzliche Restarts ermoeglichen
+  11. Faktor 10: Dev/Prod Paritaet: Dev, Staging und Prod sollten sich so wenig wie moeglich unterscheiden
+  12. Faktor 11: Logs sind Event Streams
+  13. Faktor 12: Adminprozesse laufen als one-off Prozesse, entweder in separaten Jobs oder in der Umgebung des Services
+Info: https://12factor.net/

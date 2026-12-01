@@ -1,0 +1,5 @@
+/* Das NWS-Theme begrenzt Codeblöcke auf 50% Breite; hier nutzen sie die volle Breite. */
+.slidev-layout .slidev-code-wrapper {
+  max-width: 100%;
+  width: 100%;
+}
