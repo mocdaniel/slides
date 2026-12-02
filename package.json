@@ -16,14 +16,14 @@
   "type": "module",
   "packageManager": "pnpm@11.24.0",
   "devDependencies": {
-    "@slidev/cli": "^53.1.0",
+    "@slidev/cli": "^53.2.1",
     "@slidev/theme-default": "latest",
-    "@types/node": "^26.6.6"
+    "@types/node": "^26.6.11"
   },
   "dependencies": {
     "@iconify-json/fa6-brands": "^1.2.6",
-    "@iconify-json/vscode-icons": "^1.2.99",
+    "@iconify-json/vscode-icons": "^1.2.102",
     "@netways-managed-services/slidev-theme-nws": "1.1.1",
-    "@vercel/config": "^0.14.1"
+    "@vercel/config": "^0.15.1"
   }
 }
